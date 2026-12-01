@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kimi K2.6 · 轨迹清洗进度与对照</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <span class="brand">K<span>26</span> / TRAJECTORY EDITOR</span>
+  <span id="fresh">正在加载…</span>
+</header>
+<main>
+  <div class="title">
+    <div><p class="eyebrow">dl29 全量清洗 · office/gpt-5.6-sol · 单次请求编辑 + 自检</p><h1>清洗进度</h1></div>
+    <div id="state"></div>
+  </div>
+  <div id="tiles" class="tiles"></div>
+  <div id="bars" class="bars"></div>
+  <div class="charts">
+    <figure class="card"><figcaption>累计完成题数<small id="rate"></small></figcaption><div id="timeline" class="plot"></div></figure>
+    <figure class="card"><figcaption>改动率分布<small>已生成修订的样本，thinking 与输出合计</small></figcaption><div id="hist" class="plot"></div></figure>
+  </div>
+  <div class="tables">
+    <div class="card"><h3>各数据集进度</h3><div id="datasets"></div></div>
+    <div class="card"><h3>失败原因</h3><div id="errors"></div></div>
+  </div>
+
+  <div class="title second">
+    <div><p class="eyebrow">原图 · 原始轨迹 · 修订轨迹</p><h1>轨迹清洗对照</h1></div>
+    <div id="shown"></div>
+  </div>
+  <div class="toolbar">
+    <input id="search" placeholder="搜索题目 ID" aria-label="搜索">
+    <select id="dataset" aria-label="选择数据集"></select>
+    <select id="part" aria-label="筛选批次"><option value="">全部批次</option></select>
+    <select id="status" aria-label="筛选状态"><option value="">全部状态</option><option value="accepted">自检通过</option><option value="quarantined">待人工检查</option><option value="error">处理失败</option></select>
+    <select id="order" aria-label="排序"><option value="time">按完成顺序</option><option value="high">改动率从高到低</option><option value="low">改动率从低到高</option></select>
+    <label>最大改动 <input id="ratio" type="range" min="0" max="100" value="100" step="1"><span id="ratioLabel">100%</span></label>
+    <label><input type="checkbox" id="diff" checked>高亮修改</label>
+    <label><input type="checkbox" id="sync" checked>同步滚动</label>
+  </div>
+  <div class="layout"><aside id="samples"></aside><section id="detail"><p class="empty">正在加载…</p></section></div>
+  <details class="method">
+    <summary>计算口径与通过条件</summary>
+    <p>改动率：精确 Unicode 字符 Levenshtein 距离；合计分母为 thinking 和输出各自新旧长度最大值之和，不计输入。它不等于模型 token 比例，也不是 on-policy 概率。</p>
+    <p>“自检通过”表示局部补丁可应用、输入和非预测字段未改、修订输出与 GT 坐标等价，且编辑模型在同一次请求内逐条核对后未报告问题。没有独立复核模型；自检可能漏掉错误，通过不等于人工确认干净。</p>
+    <p>题面未指定坐标单位时允许保留 0–1 或像素，换算后与 GT 比较。被上游内容过滤拒绝的样本只计数，不在本页展示。进度和统计覆盖全部已完成样本；对照区是抽样展示，从每个批次（对应不同的程序版本和运行时间段）按题目 ID 的哈希固定抽取 40 题通过、10 题待人工检查和 10 题失败样本，可按批次筛选。进度数字来自服务器上的记录文件，约每 10 分钟同步一次，页面会自动刷新。</p>
+  </details>
+</main>
+<div id="tip" class="tip" hidden></div>
+<script src="app.js?v=3"></script>
+</body>
+</html>
